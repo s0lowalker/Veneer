@@ -1,0 +1,30 @@
+site:
+  name: 企业 OA
+  server: Apache/2.4.54 (Debian)
+  php_version: "7.4.33"
+  port: 8080
+static:
+  - { path: "/", template: "index.html" }
+  - { path: "/index.php", template: "index.html" }
+  - { path: "/robots.txt", file: "/var/www/html/robots.txt" }
+endpoints:
+  - path: /login.php
+    method: POST
+    vuln: sqli-auth-bypass
+    code: /var/www/html/login.php
+  - path: /view.php
+    method: GET
+    vuln: lfi
+    code: /var/www/html/view.php
+  - path: /admin/
+    method: GET
+    vuln: none
+    code: /var/www/html/admin/index.php
+  - path: /admin/upload.php
+    method: POST
+    vuln: unrestricted-upload
+    requires_login: true
+    code: /var/www/html/admin/upload.php
+limits:
+  max_agent_requests_per_attacker: 200
+  agent_timeout_ms: 20000

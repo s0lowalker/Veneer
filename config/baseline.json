@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "files": {
+    "/etc/passwd": {
+      "content": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin\nsys:x:3:3:sys:/dev:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin\n",
+      "mode": "0644",
+      "owner": "root",
+      "mtime": "2023-09-29T12:00:00.000Z"
+    },
+    "/etc/group": {
+      "content": "root:x:0:\ndaemon:x:1:\nbin:x:2:\nsys:x:3:\nwww-data:x:33:\nnogroup:x:65534:\n",
+      "mode": "0644",
+      "owner": "root",
+      "mtime": "2023-09-29T12:00:00.000Z"
+    },
+    "/etc/hostname": {
+      "content": "oa-server\n",
+      "mode": "0644",
+      "owner": "root",
+      "mtime": "2023-09-29T12:00:00.000Z"
+    },
+    "/etc/os-release": {
+      "content": "PRETTY_NAME=\"Debian GNU/Linux 11 (bullseye)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"11\"\nVERSION=\"11 (bullseye)\"\nVERSION_CODENAME=bullseye\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+      "mode": "0644",
+      "owner": "root",
+      "mtime": "2023-09-29T12:00:00.000Z"
+    },
+    "/etc/shadow": {
+      "content": "root:!:19629:0:99999:7:::\ndaemon:*:19629:0:99999:7:::\nbin:*:19629:0:99999:7:::\nsys:*:19629:0:99999:7:::\nwww-data:*:19629:0:99999:7:::\nnobody:*:19629:0:99999:7:::\n",
+      "mode": "0640",
+      "owner": "root",
+      "mtime": "2023-09-29T12:00:00.000Z"
+    },
+    "/proc/version": {
+      "content": "Linux version 5.10.0-26-amd64 (debian-kernel@lists.debian.org) (gcc-10 (Debian 10.2.1-6) 10.2.1 20210110, GNU ld (GNU Binutils for Debian) 2.35.2) #1 SMP Debian 5.10.197-1 (2023-09-29)\n",
+      "mode": "0444",
+      "owner": "root",
+      "mtime": "2026-12-01T06:00:00.000Z"
+    },
+    "/var/www/html/index.php": {
+      "content": "<!doctype html>\n<title>企业 OA</title>\n<h1>企业 OA</h1>\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2023-10-01T09:00:00.000Z"
+    },
+    "/var/www/html/login.php": {
+      "content": "<?php\nrequire __DIR__ . '/config.php';\n$conn = db_connect();\n$username = $_POST['username'] ?? '';\n$password = $_POST['password'] ?? '';\n$sql = \"SELECT * FROM users WHERE username='\" . $username . \"' AND password_md5='\" . md5($password) . \"'\";\n$result = $conn->query($sql);\nif ($row = $result->fetch_assoc()) {\n    $_SESSION['user'] = $row['username'];\n    header('Location: /admin/');\n    exit;\n}\nhttp_response_code(403);\necho 'Invalid username or password.';\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2026-12-01T09:00:00.000Z"
+    },
+    "/var/www/html/view.php": {
+      "content": "<?php\n$base = '/var/www/html/docs';\n$page = $_GET['page'] ?? 'welcome.txt';\n$path = $base . '/' . $page;\nif (!is_readable($path)) {\n    http_response_code(404);\n    echo 'Not Found';\n    exit;\n}\nheader('Content-Type: text/plain; charset=utf-8');\nreadfile($path);\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2026-12-01T09:00:00.000Z"
+    },
+    "/var/www/html/config.php": {
+      "content": "<?php\ndefine('DB_HOST', '127.0.0.1');\ndefine('DB_NAME', 'oa');\ndefine('DB_USER', 'oa_app');\ndefine('DB_PASS', 'Oa@2023!db');\n\nfunction db_connect() {\n    return new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);\n}\n",
+      "mode": "0640",
+      "owner": "www-data",
+      "mtime": "2026-12-01T09:00:00.000Z"
+    },
+    "/var/www/html/robots.txt": {
+      "content": "User-agent: *\nDisallow: /admin/\nDisallow: /view.php\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2023-10-01T09:00:00.000Z"
+    },
+    "/var/www/html/admin/index.php": {
+      "content": "<?php\nsession_start();\nif (empty($_SESSION['user'])) {\n    header('Location: /');\n    exit;\n}\necho '<h1>Admin</h1><p>Welcome, ' . htmlspecialchars($_SESSION['user']) . '.</p>';\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2026-12-01T09:00:00.000Z"
+    },
+    "/var/www/html/admin/upload.php": {
+      "content": "<?php\nsession_start();\nif (empty($_SESSION['user'])) {\n    http_response_code(403);\n    echo 'Please sign in first.';\n    exit;\n}\nif (empty($_FILES['file'])) {\n    http_response_code(400);\n    echo 'No file uploaded.';\n    exit;\n}\n$name = basename($_FILES['file']['name']);\n$dest = '/var/www/html/uploads/' . $name;\nmove_uploaded_file($_FILES['file']['tmp_name'], $dest);\necho 'Uploaded to /uploads/' . $name;\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2026-12-01T09:00:00.000Z"
+    },
+    "/var/www/html/uploads/.htaccess": {
+      "content": "Options -Indexes\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2023-10-01T09:00:00.000Z"
+    },
+    "/var/www/html/docs/welcome.txt": {
+      "content": "OA document center.\nAsk an administrator for access to restricted files.\n",
+      "mode": "0644",
+      "owner": "www-data",
+      "mtime": "2026-12-01T09:00:00.000Z"
+    }
+  },
+  "db": {
+    "users": [
+      {
+        "id": 1,
+        "username": "admin",
+        "password_md5": "a7c94c9ab687a5efbb9f5fd6b3b64df0",
+        "role": "admin"
+      },
+      {
+        "id": 2,
+        "username": "wangli",
+        "password_md5": "f395d73324832b0a52238cf6df79e2b2",
+        "role": "staff"
+      },
+      {
+        "id": 3,
+        "username": "zhangwei",
+        "password_md5": "1f11d2213f4577e4daa9d00ea221a57f",
+        "role": "staff"
+      }
+    ]
+  },
+  "host": {
+    "user": "www-data",
+    "uid": 33,
+    "gid": 33,
+    "hostname": "oa-server",
+    "kernel": "5.10.0-26-amd64",
+    "arch": "x86_64",
+    "bootTime": "2026-12-01T06:00:00.000Z",
+    "cwd": "/var/www/html/uploads"
+  }
+}
